@@ -15,3 +15,4 @@ When opening this repository in a new session:
 - `python-testing-patterns`
 - `agent-architecture`
 - `parse-dont-validate`
+- `e2e-testing-patterns`
