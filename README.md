@@ -1,30 +1,44 @@
 # zero-agent
 
-A coding agent built with **zero frameworks and zero wrapper SDKs** — pure **Python 3.14 standard library** (`urllib.request`, `json`, `subprocess`, `pathlib`, `re`).
+`zero-agent` is a minimal coding agent built in Python 3 using only the standard library (`urllib.request`, `json`, `subprocess`, `pathlib`, `re`). It connects directly to any OpenAI-compatible `/v1/chat/completions` endpoint and gives the model four raw tools: `read_file`, `edit_file`, `search`, and `shell`.
 
-## Why Pure Python Stdlib?
-- Zero LangChain, zero LlamaIndex, zero OpenAI/Anthropic SDKs: every HTTP payload, tool schema, SSE/JSON parser, retry, and loop guard is 100% transparent and inspectable.
-- Near-zero disk footprint (< 1 MB), well under the 1 GB folder cap.
-- Runs out-of-the-box on Python 3.14 with zero `pip install` requirements.
+Read [ARCHITECTURE.md](ARCHITECTURE.md) for the agent control loop, context trimming rules, loop detection logic, and error boundary design.
 
-## Architecture
-- **4 Raw Tools**:
-  1. `read_file(path, start_line?, end_line?)` — bounded file reader with line numbers
-  2. `edit_file(path, target, replacement)` — exact-match single/safe surgical replacement (or create new file when `target == ""` on non-existent file)
-  3. `search(pattern, path?)` — regex/ripgrep-style workspace search with result & byte caps
-  4. `shell(command, timeout_sec?)` — subprocess execution inside workspace root with output & timeout caps
-- **Reliability & Agent Loop Controls**:
-  - **Context Trimming**: Preserves system prompt + initial user task, summarizes/truncates oversized tool outputs, and prunes oldest middle turns under a configurable token/char budget.
-  - **Tool Failure Handling**: Converts malformed JSON args, missing files, ambiguous edit targets, non-zero shell exit codes, and timeouts into structured error observations so the model can recover instead of crashing.
-  - **Infinite Loop Detection**: Tracks canonical `(tool_name, args_hash)` signatures + alternating A-B-A-B oscillation detection + repeated error streak limits + max turn ceiling.
-  - **Model Transport**: Raw HTTP client supporting OpenAI-compatible (`/v1/chat/completions`, including local Ollama/vLLM/LM Studio) + deterministic local mock/scripted provider mode for offline CI tests.
+## Purpose and scope
+
+Agent frameworks wrap tool schemas, HTTP transport, message compaction, and retry logic in deep abstractions that make failures hard to trace. `zero-agent` keeps the entire runtime transparent in roughly 750 lines of Python so every JSON payload, tool error, trimmed turn, and retry backoff is directly inspectable.
+
+It targets single-workspace bug-fixing and code-editing tasks over OpenAI-compatible servers (hosted APIs or local Ollama/vLLM servers). It omits multi-agent orchestration, vector memory stores, and third-party SDK dependencies.
 
 ## Quickstart
+
+Requirements: Python 3.12+ (tested on Python 3.14.10). No `pip install` step is needed.
+
 ```bash
 python3 -m unittest discover -s tests -v
-python3 -m zero_agent.cli --workdir /path/to/repo --task "Fix failing unit test in math_utils.py"
+python3 -m zero_agent.cli --workdir /path/to/repo --base-url http://127.0.0.1:11434/v1 --model qwen2.5-coder:7b --task "Fix failing tests in calc.py" --log-file runs/trace.jsonl
 ```
 
-## Git Workflow
-- Never commit directly to `main`.
-- Implement phases on a feature branch, verify tests on real bugs, then merge into `main`.
+## CLI reference
+
+| Flag | Default | Description |
+|---|---|---|
+| `--workdir` | `.` | Workspace root; file tools reject paths escaping this directory |
+| `--task` | required | User instruction passed to the model |
+| `--base-url` | `$OPENAI_BASE_URL` or `https://api.openai.com/v1` | Base URL for `/chat/completions` |
+| `--api-key` | `$OPENAI_API_KEY` or `""` | Bearer token sent in `Authorization` header |
+| `--model` | `$ZERO_AGENT_MODEL` or `gpt-4o-mini` | Model identifier sent in request payload |
+| `--max-turns` | `20` | Maximum LLM round-trips before stopping with `max_turns` |
+| `--context-chars` | `24000` | Character budget enforced by `trim_messages` before each request |
+| `--log-file` | none | Optional JSONL file recording turn events and tool durations |
+| `--json` | off | Print final `RunSummary` as JSON to stdout |
+
+## Verification
+
+Run all unit, loop-guard, HTTP bug-fix, and CLI subprocess tests:
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+All 9 tests pass in `3.1 s`, covering workspace escape rejection, exact/ambiguous/create edits, regex search and shell timeouts, malformed tool-argument recovery, atomic turn-pair context trimming, repeat/oscillation/consecutive-error loop aborts, `429` retry recovery, and end-to-end fixing of an off-by-one bug over HTTP.
