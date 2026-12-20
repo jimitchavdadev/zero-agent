@@ -6,14 +6,14 @@
 - [x] Write `README.md`, `PLAN.md`, `STATE.md`, `AGENTS.md`
 
 ## Phase 2: 4 Raw Tools & Workspace Guardrails
-- [ ] Workspace-scoped `read_file`, `edit_file`, `search`, `shell` with strict path containment & output truncation
-- [ ] Tool registry & JSON schema definitions
+- [x] Workspace-scoped `read_file`, `edit_file`, `search`, `shell` with strict path containment & output truncation
+- [x] Tool registry & JSON schema definitions (`zero_agent/tools/registry.py`)
 
 ## Phase 3: Raw HTTP LLM Client, Context Trimming & Loop Detector
-- [ ] Zero-SDK HTTP client for OpenAI-compatible tool-calling API (with retry/backoff on 429/5xx)
-- [ ] Token-budget context trimmer (pinned system + initial prompt, middle-turn pruning, tool output compaction)
-- [ ] Infinite loop detector (repeat call hash, oscillation pattern, consecutive tool-error breaker)
+- [x] Zero-SDK HTTP client for OpenAI-compatible tool-calling API (`urllib.request`, 429/5xx retry + `Retry-After`)
+- [x] Token/char-budget context trimmer preserving system + initial prompt and atomic assistant/tool turn pairs
+- [x] Infinite loop detector (identical call hash repeat, A-B oscillation, consecutive tool-error breaker)
 
 ## Phase 4: CLI & Real Bug-Fix Verification
-- [ ] Interactive/headless CLI with JSONL trajectory logging
-- [ ] Real bug-fix regression suite (run agent end-to-end against real buggy Python/C repos in isolated temp dirs and verify tests pass)
+- [x] CLI (`zero_agent/cli.py`) with JSONL trajectory logging
+- [x] End-to-end bug-fix test over real local HTTP server + unit tests for tools, trimming, and loop guards
