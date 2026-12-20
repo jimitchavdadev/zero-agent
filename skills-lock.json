@@ -1,0 +1,29 @@
+{
+  "skills": {
+    "agent-architecture": {
+      "commit": "ccf3a00b8ff9e1f885aa0b6d6599d04ec11d226b",
+      "computedHash": "8b3b845ea287e3ed7ad746e72c644cd3811861133a667f03c82c48092bf14fc8",
+      "installMode": "copy",
+      "skillPath": "skills/agent-architecture/SKILL.md",
+      "source": "github/awesome-copilot",
+      "sourceType": "github"
+    },
+    "parse-dont-validate": {
+      "commit": "35766f5523b532a7d4dbfaa951fd74451abda7f0",
+      "computedHash": "49b84f0c77a5babb0226d7dadc071c409ccee0474b5bba03c51114a169e9abfe",
+      "installMode": "copy",
+      "skillPath": "skills/parse-dont-validate/SKILL.md",
+      "source": "auralshin/coding-skills",
+      "sourceType": "github"
+    },
+    "python-testing-patterns": {
+      "commit": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53",
+      "computedHash": "8113c05a831d4872c9294b0df26a335c09af423ee2e23d8b9b6817b300d96796",
+      "installMode": "copy",
+      "skillPath": "plugins/python-development/skills/python-testing-patterns/SKILL.md",
+      "source": "wshobson/agents",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
